@@ -5,21 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Catatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
 
 class CatatanController extends Controller
 {
     /** Query dasar: hanya catatan milik user login, aktif/arsip, + cari + urut. */
     private function queryUser(Request $request, bool $arsip)
     {
-        $query = Catatan::where('user_id', Auth::id())
+        $query = Catatan::where('user_id', auth()->id())
             ->where('is_archived', $arsip);
 
         if ($request->filled('cari')) {
             $keyword = '%' . $request->cari . '%';
             $query->where(function ($q) use ($keyword) {
                 $q->where('judul', 'like', $keyword)
-                    ->orWhere('isi', 'like', $keyword);
+                  ->orWhere('isi', 'like', $keyword);
             });
         }
 
@@ -31,9 +30,19 @@ class CatatanController extends Controller
 
     private function milikSaya($id)
     {
-        return Catatan::where('id', $id)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+        return Catatan::where('id', $id)->where('user_id', auth()->id())->firstOrFail();
+    }
+
+    // Hari 20-22, 26: daftar aktif (cari + urut + pagination + jumlah)
+    public function index(Request $request)
+    {
+        $catatan = $this->queryUser($request, false)->paginate(5)->withQueryString();
+
+        $jumlah_aktif = Catatan::where('user_id', auth()->id())
+            ->where('is_archived', false)
+            ->count();
+
+        return view('catatan.index', compact('catatan', 'jumlah_aktif'));
     }
 
     // Hari 19-22, 26: halaman arsip
@@ -41,7 +50,7 @@ class CatatanController extends Controller
     {
         $catatan = $this->queryUser($request, true)->paginate(5)->withQueryString();
 
-        $jumlah_arsip = Catatan::where('user_id', Auth::id())
+        $jumlah_arsip = Catatan::where('user_id', auth()->id())
             ->where('is_archived', true)
             ->count();
 
@@ -63,7 +72,7 @@ class CatatanController extends Controller
         ]);
 
         $data = $request->only(['judul', 'isi']);
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = auth()->id();
 
         if ($request->hasFile('lampiran')) {
             $file = $request->file('lampiran');
@@ -153,7 +162,7 @@ class CatatanController extends Controller
     // Hari 27: ekspor CSV
     public function export()
     {
-        $catatan = Catatan::where('user_id', Auth::id())
+        $catatan = Catatan::where('user_id', auth()->id())
             ->where('is_archived', false)
             ->orderBy('created_at', 'desc')
             ->get();
@@ -206,7 +215,7 @@ class CatatanController extends Controller
         while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
             if (count($row) >= 2 && trim($row[0]) !== '') {
                 Catatan::create([
-                    'user_id'     => Auth::id(),
+                    'user_id'     => auth()->id(),
                     'judul'       => $row[0],
                     'isi'         => $row[1],
                     'is_archived' => false,
