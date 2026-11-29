@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/vendor/
+/storage/logs/*.log
+/storage/debugbar/
+/node_modules/
+_backup_sebelum_hari15-30/
+_paket_hari15-30/

@@ -3,28 +3,35 @@
 @section('title', 'Tambah Catatan')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">Tambah Catatan Baru</div>
-            <div class="card-body">
-                <form method="POST" action="/catatan">
-                    @csrf
-                    <div class="mb-3">
-                        <label for="judul" class="form-label">Judul</label>
-                        <input type="text" name="judul" id="judul" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="isi" class="form-label">Isi Catatan</label>
-                        <textarea name="isi" id="isi" class="form-control" rows="5" required></textarea>
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Simpan Catatan</button>
-                    </div>
-                    <a href="/catatan" class="mt-2 d-block text-center">&larr; Kembali ke Daftar</a>
-                </form>
-            </div>
-        </div>
+<div class="panel">
+    <h2>Tambah Catatan</h2>
+
+    @if($errors->any())
+    <div class="alert alert-error">
+        <ul>
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
     </div>
+    @endif
+
+    <form action="/catatan" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="form-group">
+            <label>Judul</label>
+            <input type="text" name="judul" class="form-control" value="{{ old('judul') }}">
+        </div>
+        <div class="form-group">
+            <label>Isi</label>
+            <textarea name="isi" rows="5" class="form-control">{{ old('isi') }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Lampiran (jpg, png, pdf, txt, maks 2MB)</label>
+            <input type="file" name="lampiran" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-success">Simpan</button>
+        <a href="/catatan" class="btn btn-gray">Batal</a>
+    </form>
 </div>
 @endsection
